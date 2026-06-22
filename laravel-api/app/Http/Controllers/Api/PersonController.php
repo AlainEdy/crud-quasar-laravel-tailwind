@@ -17,12 +17,35 @@ class PersonController extends Controller
         $this->personService = $personService;
     }
 
+    public function index(Request $request)
+    {
+        $query = Person::select('id', 'first_name', 'last_name', 'cargo', 'tramite', 'email', 'phone');
+        $sortable = [
+            'id' => 'id',
+            'first_name' => 'first_name',
+            'last_name' => 'last_name',
+            'cargo' => 'cargo',
+            'tramite' => 'tramite',
+            'email' => 'email',
+            'phone' => 'phone',
+        ];
+        $sortBy = $sortable[$request->sort_by] ?? 'id';
+        $query->orderBy($sortBy, $request->sort_order ?? 'asc');
+        $personas = $query->paginate($request->get('per_page', 5));
+        return response()->json($personas);
+    }
+    
+    
+    /*  modificacion temporal*
     Public function index(Request $request)
     {
         $personas = Person::select('id', 'first_name', 'last_name', 'cargo', 'tramite', 'email', 'phone')->paginate($request->get('per_page', 1));
         return response()->json($personas);
     }
-    
+    */
+
+
+
     // public function index(Request $request)
     // {
     //     try {
